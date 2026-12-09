@@ -1,0 +1,6 @@
+Sandbox Router, the Hermitbox fork
+
+This repository is a fork of https://github.com/october-dev/sandbox-router at commit
+08357a9403db0a2e51e79c3d7b494d0de8872e3e, licensed under the Apache License 2.0 (LICENSE).
+The Hermitbox Authors added the Hermitbox provider and its checks; every change to the
+original files is in this repository's history after that commit.
