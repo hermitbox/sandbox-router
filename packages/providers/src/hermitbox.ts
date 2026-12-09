@@ -243,6 +243,8 @@ export function createHermitboxProvider(config: HermitboxConfig): Provider {
         }
         const result = await process.wait();
         if (result.timedOut) return { exitCode: null, timedOut: true };
+        // Hermitbox reports a process the caller killed by its signal's exit code; aborted is null.
+        if (request.signal.aborted) return { exitCode: null, timedOut: false };
         return { exitCode: result.killed ? null : result.code, timedOut: false };
       } catch (error) {
         if (request.signal.aborted) return { exitCode: null, timedOut: false };

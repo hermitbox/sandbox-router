@@ -33,6 +33,17 @@ function handle(id: string) {
     readStream: async () => {
       throw new HermitboxError(404, 'not_found', 'No such file');
     },
+    // A command that runs until it is killed, then exits by SIGKILL as hermitboxd reports it.
+    spawn: async () => {
+      const { promise: ended, resolve: end } = Promise.withResolvers<void>();
+      return {
+        kill: async () => end(),
+        async *stream() {
+          await ended;
+        },
+        wait: async () => ({ code: 137, timedOut: false, killed: false }),
+      };
+    },
   };
 }
 
@@ -120,6 +131,24 @@ describe('hermitbox provider', () => {
     const ref = { providerSandboxId, expiresAt };
     await expect(hermitbox.readFile(ref, '/etc/passwd')).rejects.toMatchObject({ code: 'invalid_request' });
     await expect(hermitbox.readFile(ref, '/data/missing.txt')).rejects.toMatchObject({ code: 'file_not_found' });
+  });
+
+  it('reports an aborted command with no exit code', async () => {
+    const hermitbox = createHermitboxProvider(config);
+    const created = await hermitbox.create({ size: 'small', timeoutSeconds: 60, sandboxId: 'sbx_abort' });
+    const ref = { providerSandboxId: created.providerSandboxId, expiresAt: new Date(Date.now() + 60_000) };
+    const controller = new AbortController();
+    const running = hermitbox.exec(ref, {
+      command: 'sleep 30',
+      cwd: '/data',
+      env: {},
+      timeoutMs: 30_000,
+      onStdout: () => {},
+      onStderr: () => {},
+      signal: controller.signal,
+    });
+    setTimeout(() => controller.abort(), 10);
+    expect(await running).toEqual({ exitCode: null, timedOut: false });
   });
 
   it('maps an unknown sandbox to sandbox_not_found', async () => {

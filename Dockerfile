@@ -6,6 +6,7 @@ FROM node:26-slim
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY packages ./packages
+COPY patches ./patches
 RUN npx --yes pnpm@10.34.9 install --frozen-lockfile --prod --filter "@sr/server..." \
   && npm cache clean --force
 
