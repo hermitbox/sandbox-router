@@ -16,6 +16,7 @@
     "@daytona/sdk": "0.227.3",
     "@vercel/sandbox": "3.9.1",
     "e2b": "2.62.0",
+    "hermitbox": "0.3.7",
     "modal": "0.11.1",
     "novita-sandbox": "2.1.3"
   }

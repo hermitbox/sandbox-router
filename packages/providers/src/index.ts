@@ -6,4 +6,5 @@ export { createNovitaProvider, NOVITA_TEMPLATES, type NovitaConfig } from './nov
 export { createModalProvider, MODAL_EXPOSED_PORTS, type ModalConfig } from './modal.ts';
 export { createVercelProvider, VERCEL_EXPOSED_PORTS, type VercelConfig } from './vercel.ts';
 export { createBoatProvider, type BoatConfig } from './boat.ts';
+export { createHermitboxProvider, type HermitboxConfig } from './hermitbox.ts';
 export { providersFromEnv } from './env.ts';
