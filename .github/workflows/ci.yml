@@ -45,6 +45,43 @@ jobs:
           node -e "const d = require(process.argv[1]).dependencies.sandboxrouter; if (!/^\^\d/.test(d)) throw new Error(d)" "$RUNNER_TEMP/package/package.json"
           node dist/index.js --help > /dev/null
 
+  hermitbox:
+    # Drives the Hermitbox provider against a real hermitboxd on the runner,
+    # installed as an ordinary user with the one-line installer.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      HERMITBOX_API_URL: http://127.0.0.1:7331
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npx --yes pnpm@10.34.9 install --frozen-lockfile
+      - name: Install Hermitbox
+        run: |
+          curl -fsSL https://hbx.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          key="$(hermitbox config key)"
+          echo "::add-mask::$key"
+          echo "HERMITBOX_API_KEY=$key" >> "$GITHUB_ENV"
+      - name: Provider smoke test
+        run: npx --yes pnpm@10.34.9 --filter @sr/providers smoke hermitbox
+      - name: Router smoke test
+        run: npx --yes pnpm@10.34.9 --filter @sr/server smoke:hermitbox
+
   docker:
     runs-on: ubuntu-latest
     env:
