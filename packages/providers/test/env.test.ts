@@ -14,6 +14,8 @@ const all = {
   VERCEL_TOKEN: 'vercel_fake',
   VERCEL_TEAM_ID: 'team_fake',
   VERCEL_PROJECT_ID: 'prj_fake',
+  HERMITBOX_API_URL: 'http://127.0.0.1:7331',
+  HERMITBOX_API_KEY: 'hermitbox_fake',
 };
 
 describe('providersFromEnv', () => {
@@ -36,6 +38,18 @@ describe('providersFromEnv', () => {
   it('rejects incomplete Vercel credentials and bad lifetimes', () => {
     expect(() => providersFromEnv({ VERCEL_TOKEN: 'x' })).toThrow(/VERCEL_TEAM_ID/);
     expect(() => providersFromEnv({ BOAT_API_KEY: 'x', BOAT_MAX_LIFETIME_HOURS: '0' })).toThrow(/BOAT_MAX_LIFETIME_HOURS/);
+    expect(() => providersFromEnv({ HERMITBOX_API_KEY: 'x' })).toThrow(/HERMITBOX_API_URL/);
+    expect(() => providersFromEnv({ ...all, HERMITBOX_ISOLATION: 'chroot' })).toThrow(/HERMITBOX_ISOLATION/);
+    expect(() => providersFromEnv({ ...all, HERMITBOX_CPU_PRICE_PER_HOUR: '-1' })).toThrow(/HERMITBOX_CPU_PRICE_PER_HOUR/);
+  });
+
+  it('prices Hermitbox at zero unless a price is set, so cheap tries it first', () => {
+    const hermitbox = (env: NodeJS.ProcessEnv) => providersFromEnv(env).find((p) => p.name === 'hermitbox')!;
+    const free = hermitbox(all);
+    expect(free.ratePerHourMicros(free.resources('small'))).toBe(0);
+    expect(free.maxLifetimeSeconds).toBe(24 * 3600);
+    const priced = hermitbox({ ...all, HERMITBOX_CPU_PRICE_PER_HOUR: '0.01', HERMITBOX_MEMORY_GIB_PRICE_PER_HOUR: '0.002' });
+    expect(priced.ratePerHourMicros(priced.resources('small'))).toBe(12_000);
   });
 
   it('treats empty lifetime settings as unset, as an env file with NAME= gives them', () => {
@@ -50,8 +64,8 @@ describe('providersFromEnv', () => {
     expect(novita?.name).toBe('novita');
   });
 
-  it('gives every size real resources and a positive price on every provider', () => {
-    for (const provider of providersFromEnv(all)) {
+  it('gives every size real resources and a positive price on every cloud provider', () => {
+    for (const provider of providersFromEnv(all).filter((p) => p.name !== 'hermitbox')) {
       for (const size of SIZES) {
         const resources = provider.resources(size);
         expect(resources.cpu, `${provider.name} ${size}`).toBeGreaterThan(0);

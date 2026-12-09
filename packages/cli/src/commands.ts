@@ -16,7 +16,7 @@ import { bytes, describeSandbox, duration, info, printJson, relative, resources,
 
 const SIZES = ['small', 'medium', 'large'] as const;
 const PRESETS = ['cheap', 'fast'] as const;
-const PROVIDERS = ['e2b', 'daytona', 'daytona-vm', 'modal-gvisor', 'modal-vm', 'vercel', 'novita', 'boat'] as const satisfies readonly ProviderName[];
+const PROVIDERS = ['e2b', 'daytona', 'daytona-vm', 'modal-gvisor', 'modal-vm', 'vercel', 'novita', 'boat', 'hermitbox'] as const satisfies readonly ProviderName[];
 const STATUSES = ['creating', 'running', 'ended', 'failed'] as const satisfies readonly SandboxStatus[];
 
 export interface Context {

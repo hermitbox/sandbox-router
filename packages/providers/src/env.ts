@@ -1,11 +1,15 @@
 import { createBoatProvider } from './boat.ts';
 import { createDaytonaProvider } from './daytona.ts';
 import { createE2BProvider } from './e2b.ts';
+import { createHermitboxProvider } from './hermitbox.ts';
 import { ModalClient } from 'modal';
 import { createModalProvider } from './modal.ts';
 import { createNovitaProvider } from './novita.ts';
 import { createVercelProvider } from './vercel.ts';
 import type { Provider } from './types.ts';
+
+/** Sandbox tiers Hermitbox offers (https://docs.hermitbox.dev/concepts/isolation). */
+const HERMITBOX_TIERS = ['process', 'wasm', 'container', 'gvisor', 'vm'] as const;
 
 /**
  * Builds the providers whose credentials are present. A provider without an API key
@@ -22,6 +26,10 @@ import type { Provider } from './types.ts';
  * - BOAT_API_KEY, BOAT_MAX_LIFETIME_HOURS (2 on trial, 720 on paid; defaults to 2), BOAT_BASE_URL (optional)
  * - VERCEL_TOKEN, VERCEL_TEAM_ID, VERCEL_PROJECT_ID (all three), VERCEL_MAX_LIFETIME_HOURS
  *   (0.75 on Hobby, 24 on Pro; defaults to 0.75), VERCEL_REGION (optional, e.g. "iad1")
+ * - HERMITBOX_API_URL and HERMITBOX_API_KEY (both) for your own Hermitbox, one host or a fleet;
+ *   HERMITBOX_MAX_LIFETIME_HOURS (defaults to 24), HERMITBOX_ISOLATION, one of HERMITBOX_IMAGE,
+ *   HERMITBOX_TEMPLATE or HERMITBOX_SNAPSHOT, HERMITBOX_IDLE_SECONDS, and HERMITBOX_CPU_PRICE_PER_HOUR
+ *   and HERMITBOX_MEMORY_GIB_PRICE_PER_HOUR in USD (both default to 0: your own hardware)
  */
 export function providersFromEnv(env: NodeJS.ProcessEnv): Provider[] {
   const providers: Provider[] = [];
@@ -83,7 +91,46 @@ export function providersFromEnv(env: NodeJS.ProcessEnv): Provider[] {
       }),
     );
   }
+  if (env.HERMITBOX_API_KEY || env.HERMITBOX_API_URL) {
+    if (!env.HERMITBOX_API_KEY || !env.HERMITBOX_API_URL) throw new Error('Hermitbox needs both HERMITBOX_API_URL and HERMITBOX_API_KEY');
+    const isolation = env.HERMITBOX_ISOLATION?.trim() || undefined;
+    if (isolation !== undefined && !(HERMITBOX_TIERS as readonly string[]).includes(isolation)) {
+      throw new Error(`HERMITBOX_ISOLATION must be one of ${HERMITBOX_TIERS.join(', ')}`);
+    }
+    const idle = env.HERMITBOX_IDLE_SECONDS?.trim();
+    providers.push(
+      createHermitboxProvider({
+        url: env.HERMITBOX_API_URL,
+        apiKey: env.HERMITBOX_API_KEY,
+        maxLifetimeSeconds: hoursToSeconds(env.HERMITBOX_MAX_LIFETIME_HOURS, '24', 'HERMITBOX_MAX_LIFETIME_HOURS'),
+        prices: {
+          cpuPerHour: usdToMicros(env.HERMITBOX_CPU_PRICE_PER_HOUR, 'HERMITBOX_CPU_PRICE_PER_HOUR'),
+          memoryGibPerHour: usdToMicros(env.HERMITBOX_MEMORY_GIB_PRICE_PER_HOUR, 'HERMITBOX_MEMORY_GIB_PRICE_PER_HOUR'),
+          diskGibPerHour: 0,
+          freeDiskGib: 0,
+        },
+        isolation: isolation as (typeof HERMITBOX_TIERS)[number] | undefined,
+        image: env.HERMITBOX_IMAGE?.trim() || undefined,
+        template: env.HERMITBOX_TEMPLATE?.trim() || undefined,
+        snapshot: env.HERMITBOX_SNAPSHOT?.trim() || undefined,
+        idleSeconds: idle ? positiveSeconds(idle, 'HERMITBOX_IDLE_SECONDS') : undefined,
+      }),
+    );
+  }
   return providers;
+}
+
+/** A price in USD (e.g. "0.02"), as integer micro-USD. Unset or empty is free. */
+function usdToMicros(value: string | undefined, name: string): number {
+  const usd = Number(value?.trim() || '0');
+  if (!Number.isFinite(usd) || usd < 0) throw new Error(`${name} must be a price in USD, 0 or more`);
+  return Math.round(usd * 1_000_000);
+}
+
+function positiveSeconds(value: string, name: string): number {
+  const seconds = Number(value);
+  if (!Number.isInteger(seconds) || seconds <= 0) throw new Error(`${name} must be a whole number of seconds`);
+  return seconds;
 }
 
 /** An unset or empty variable takes the default, so `NAME=` in an env file behaves like leaving it out. */

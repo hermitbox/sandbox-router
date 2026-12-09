@@ -9,7 +9,8 @@
   "scripts": {
     "start": "node src/self-hosted.ts",
     "dev": "node --watch --env-file-if-exists=../../.env src/self-hosted.ts",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "smoke:hermitbox": "node --env-file-if-exists=../../.env scripts/smoke-hermitbox.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.6",
@@ -21,5 +22,8 @@
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.16",
     "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "hermitbox": "0.3.7"
   }
 }

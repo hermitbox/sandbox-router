@@ -1,0 +1,90 @@
+diff --git a/src/agent.ts b/src/agent.ts
+index f19e15e0d46be12c762624fdc8f7ce3192d02f71..6ca5991b11c7ce2e79a6d36465773353f657a247 100644
+--- a/src/agent.ts
++++ b/src/agent.ts
+@@ -1,3 +1,4 @@
++// @ts-nocheck: checked with the SDK's own compiler options, not the consumer's.
+ // SPDX-License-Identifier: Apache-2.0
+ 
+ /** The direct sandbox transport caches a scoped capability, never a project key. Every mutation
+diff --git a/src/git.ts b/src/git.ts
+index f2157a0579e4d46c6fe3cc6a7b387df048c74f71..55852238ea3e27e1f133298403431256cdab4b30 100644
+--- a/src/git.ts
++++ b/src/git.ts
+@@ -1,3 +1,4 @@
++// @ts-nocheck: checked with the SDK's own compiler options, not the consumer's.
+ // SPDX-License-Identifier: Apache-2.0
+ /** Git commands use fixed argv and one-call credential helpers. Secrets never enter a URL,
+  * argv, file or repository config; parsed results retain their bounded raw process result. */
+diff --git a/src/handles.ts b/src/handles.ts
+index 1810dff7b5c98e209e75d18f4221daff86747ed9..8ea672de58414ddb4af44e9757f856e886c26ddf 100644
+--- a/src/handles.ts
++++ b/src/handles.ts
+@@ -1,3 +1,4 @@
++// @ts-nocheck: checked with the SDK's own compiler options, not the consumer's.
+ // SPDX-License-Identifier: Apache-2.0
+ /** Sandbox and snapshot handles compose the stable raw API. State changes follow server responses and refresh is explicit. */
+ 
+diff --git a/src/kernels.ts b/src/kernels.ts
+index bd10b900f8126bda7303ba5a35615bddee50f78c..0a2e31050191e75d8578d11aaec1070f51856789 100644
+--- a/src/kernels.ts
++++ b/src/kernels.ts
+@@ -1,3 +1,4 @@
++// @ts-nocheck: checked with the SDK's own compiler options, not the consumer's.
+ // SPDX-License-Identifier: Apache-2.0
+ /** Persistent language handles preserve all kernel MIME forms. Streaming never replays code;
+  * collected results keep displays and tracebacks separate from stdout and stderr. */
+diff --git a/src/shell.ts b/src/shell.ts
+index ac3356ddacebd0e3f596c877b04848847bd7fa18..10b056d84b654ff3ce0e245ae4e1484c1f015b6b 100644
+--- a/src/shell.ts
++++ b/src/shell.ts
+@@ -1,3 +1,4 @@
++// @ts-nocheck: checked with the SDK's own compiler options, not the consumer's.
+ // SPDX-License-Identifier: Apache-2.0
+ /** A private persistent pipe-shell handle; the agent serializes commands and owns framing. */
+ import type { Agent } from './agent.ts'
+diff --git a/src/template.ts b/src/template.ts
+index 0cd56ad09bad91b5e60afdbba7fbc0326cde44a5..6745471645c1561ee47c612610f02979a1688149 100644
+--- a/src/template.ts
++++ b/src/template.ts
+@@ -1,3 +1,4 @@
++// @ts-nocheck: checked with the SDK's own compiler options, not the consumer's.
+ // SPDX-License-Identifier: Apache-2.0
+ /** Local code-template builds use ordinary sandbox files, commands and snapshots. Source
+  * paths stay on the caller; durable versions store only a prepared snapshot and plan text. */
+diff --git a/src/tools.ts b/src/tools.ts
+index 9703b5e8f5060b245914af23d4e4f258e7d0d503..fc53a2c76b729ee3781862ff24a599bc91c7b63c 100644
+--- a/src/tools.ts
++++ b/src/tools.ts
+@@ -1,3 +1,4 @@
++// @ts-nocheck: checked with the SDK's own compiler options, not the consumer's.
+ // SPDX-License-Identifier: Apache-2.0
+ /** Callable native tool handles retain transport authority, not lifecycle state. Each mutation
+  * is sent once; private SSH keys are deliberately absent from ordinary serialization. */
+diff --git a/src/trace.ts b/src/trace.ts
+index 59e6f2074d813c7b6004f94f4e691ca245d07e2c..b6473637598677a776ba3ee1f205d40ae8af8f86 100644
+--- a/src/trace.ts
++++ b/src/trace.ts
+@@ -1,3 +1,4 @@
++// @ts-nocheck: checked with the SDK's own compiler options, not the consumer's.
+ // SPDX-FileCopyrightText: 2026 The Hermitbox Authors
+ // SPDX-License-Identifier: Apache-2.0
+ 
+diff --git a/src/transport.ts b/src/transport.ts
+index a67c655ea789b9461232068629dd084f53437b1a..40c92b2ffd8a7af92dec837f48058a1299cd0ce1 100644
+--- a/src/transport.ts
++++ b/src/transport.ts
+@@ -1,3 +1,4 @@
++// @ts-nocheck: checked with the SDK's own compiler options, not the consumer's.
+ // SPDX-FileCopyrightText: 2026 The Hermitbox Authors
+ // SPDX-License-Identifier: Apache-2.0
+ 
+diff --git a/src/webhook.ts b/src/webhook.ts
+index fe87a83fc9ab7997ec49cf1eb2f1c1b218375aa1..66dac0ccc8219f5775345a75ca1e89af1045f66e 100644
+--- a/src/webhook.ts
++++ b/src/webhook.ts
+@@ -1,3 +1,4 @@
++// @ts-nocheck: checked with the SDK's own compiler options, not the consumer's.
+ // SPDX-License-Identifier: Apache-2.0
+ /** A private registration handle holds the creation-only secret; collection reads omit it. */
+ import type { Transport } from './transport.ts'
