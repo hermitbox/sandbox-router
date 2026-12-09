@@ -57,6 +57,7 @@ Set the keys for the providers you want; any provider without keys is simply not
 | [Vercel Sandbox](https://vercel.com/docs/vercel-sandbox) | `vercel` | Firecracker microVM | `VERCEL_TOKEN`, `VERCEL_TEAM_ID`, `VERCEL_PROJECT_ID` | 2 GB of memory per vCPU. Ports 3000, 5173, 8000 and 8080 are exposed |
 | [Novita](https://novita.ai/sandbox) | `novita` | Firecracker microVM | `NOVITA_API_KEY` | Build size templates once (below) |
 | [boat](https://boat.dev) | `boat` | KVM VM | `BOAT_API_KEY` | Smallest machine is 2 vCPU / 4 GiB |
+| [Hermitbox](https://hermitbox.dev) | `hermitbox` | Process, WebAssembly, container, gVisor or VM, per host | `HERMITBOX_API_URL`, `HERMITBOX_API_KEY` | Your own machines. Free unless you set a price, so `cheap` uses them first |
 
 Sizes are `small` (1 vCPU / 1 GiB), `medium` (2 / 4) and `large` (4 / 8). Where a provider has no exact match, you get the nearest larger machine, and the sandbox reports the resources and price it actually got.
 
@@ -75,6 +76,14 @@ NOVITA_API_KEY=... pnpm --filter @sr/providers build:novita-templates
 ```
 
 The other providers need no setup.
+
+**Hermitbox** runs sandboxes on Linux machines you own, one or a fleet. Install it with `curl -fsSL https://hbx.sh | sh`, then:
+
+```bash
+export HERMITBOX_API_URL=http://127.0.0.1:7331 HERMITBOX_API_KEY=$(hermitbox config key)
+```
+
+Its sandboxes cost nothing at list price, so `cheap` places them there first and the cloud providers take what your machines can't. Set `HERMITBOX_IDLE_SECONDS` and an idle sandbox sleeps with its files kept; the next command, file or port request wakes it. Set `HERMITBOX_SNAPSHOT` and every sandbox starts as a fork of that snapshot. File calls reach only the sandbox's data directory, which it reports as its home directory. Check it against your own install with `pnpm --filter @sr/server smoke:hermitbox`.
 
 ## Run it
 
@@ -193,11 +202,12 @@ Provider settings, all optional except the keys:
 | `VERCEL_TOKEN`, `VERCEL_TEAM_ID`, `VERCEL_PROJECT_ID` | Also `VERCEL_MAX_LIFETIME_HOURS` (`0.75` on Hobby, `24` on Pro; default `0.75`), `VERCEL_REGION` |
 | `NOVITA_API_KEY` | Also `NOVITA_MAX_LIFETIME_HOURS` (`1` Free, `3` Paid, `4` Enterprise; default `1`), `NOVITA_DOMAIN`, and `NOVITA_TEMPLATE_SMALL` / `_MEDIUM` / `_LARGE` for template ids if the built templates' names don't resolve |
 | `BOAT_API_KEY` | Also `BOAT_MAX_LIFETIME_HOURS` (`2` on trial, `720` on paid; default `2`), `BOAT_BASE_URL` |
+| `HERMITBOX_API_URL`, `HERMITBOX_API_KEY` | Also `HERMITBOX_MAX_LIFETIME_HOURS` (default `24`), `HERMITBOX_ISOLATION` (`process`, `wasm`, `container`, `gvisor` or `vm`; Hermitbox refuses a create it can't give), one of `HERMITBOX_IMAGE`, `HERMITBOX_TEMPLATE` or `HERMITBOX_SNAPSHOT`, `HERMITBOX_IDLE_SECONDS`, and `HERMITBOX_CPU_PRICE_PER_HOUR` and `HERMITBOX_MEMORY_GIB_PRICE_PER_HOUR` in USD (default `0`) |
 
 ## Layout
 
 ```
-packages/providers  E2B, Daytona, Modal, Vercel, Novita and boat behind one interface
+packages/providers  E2B, Daytona, Modal, Vercel, Novita, boat and Hermitbox behind one interface
 packages/core       routing, failover, the sandbox lifecycle, API keys
 packages/db         Postgres schema and migrations (Drizzle)
 packages/server     the HTTP API, auth, the background worker, and the self-hosted entry point

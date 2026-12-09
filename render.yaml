@@ -49,6 +49,10 @@ services:
         sync: false
       - key: BOAT_API_KEY
         sync: false
+      - key: HERMITBOX_API_URL
+        sync: false
+      - key: HERMITBOX_API_KEY
+        sync: false
       # Longest sandbox each plan allows; raise these to match your provider plans.
       - key: E2B_MAX_LIFETIME_HOURS
         value: "1"
